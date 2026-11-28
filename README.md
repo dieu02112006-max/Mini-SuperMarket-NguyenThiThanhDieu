@@ -1,0 +1,112 @@
+&#x20;🛒 HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI (MINISUPERMARKET SYSTEM)
+
+
+
+&#x20;Môn học: Lập trình Ứng dụng .NET Core (Mã môn: 229162)  
+
+&#x20;Bài thực hành: Buổi 1 – Xây dựng RESTful Web API (In-Memory) \& Kết nối WinForms Client (CRUD)
+
+
+
+\---
+
+
+
+&#x20;🏗️ 1. Mô hình Kiến trúc Hệ thống (Client - Server)
+
+Dự án được tổ chức theo mô hình phân tầng chuẩn mực gồm 2 project độc lập trong cùng một Solution:
+
+&#x20;`MiniSupermarket.API` (Backend): Dự án ASP.NET Core Web API (.NET 8.0) chịu trách nhiệm quản lý dữ liệu, xử lý nghiệp vụ và cung cấp các RESTful API chuẩn hóa (GET, POST, PUT, DELETE, Search).
+
+&#x20;`MiniSupermarket.WinForms` (Frontend Client): Ứng dụng Windows Forms (.NET 8.0) đóng vai trò giao diện quản lý tại quầy, sử dụng `HttpClient` và `System.Net.Http.Json` để giao tiếp với Web API và hiển thị dữ liệu trực quan lên `DataGridView`.
+
+
+
+\---
+
+
+
+&#x20;🛠️ 2. Công nghệ \& Công cụ Sử dụng
+
+&#x20;Ngôn ngữ lập trình: C (.NET 8.0)
+
+&#x20;Backend: ASP.NET Core Web API, Controllers, In-Memory Data, LINQ
+
+&#x20;Frontend: Windows Forms App (.NET 8.0), `System.Net.Http.Json`
+
+&#x20;Kiểm thử API: Swagger UI (`Swashbuckle.AspNetCore`)
+
+&#x20;Môi trường phát triển: Visual Studio 2022 / 2026
+
+
+
+\---
+
+
+
+&#x20;📂 3. Cấu trúc Solution \& Các phân hệ đã hoàn thành
+
+```text
+
+Mini-SuperMarket-hotensinhvien/
+
+│
+
+├── MiniSupermarket.API/                 Dự án Backend Web API
+
+│   ├── Models/
+
+│   │   ├── Category.cs                  Thực thể Nhóm hàng hóa
+
+│   │   └── Customer.cs                  Thực thể Khách hàng thân thiết
+
+│   ├── Controllers/
+
+│   │   ├── CategoriesController.cs      API CRUD \& Tìm kiếm Nhóm hàng
+
+│   │   └── CustomersController.cs       API CRUD, Tìm kiếm \& Kiểm tra trùng SĐT
+
+│   └── Program.cs                       Cấu hình dịch vụ \& Swagger UI
+
+│
+
+├── MiniSupermarket.WinForms/            Dự án Frontend Windows Forms
+
+│   ├── FormCategoryManagement.cs        Giao diện Quản lý Nhóm hàng (CRUD \& Search)
+
+│   └── FormCustomerManagement.cs        Giao diện Quản lý Khách hàng (CRUD \& Search)
+
+│
+
+└── README.md                            Tài liệu mô tả dự án
+
+🚀 4. Hướng dẫn Chạy và Kiểm thử Dự án
+
+Cách chạy đồng thời cả 2 Project trên Visual Studio
+
+Mở tệp .sln bằng Visual Studio.
+
+Nhấp chuột phải vào tên Solution (trên cùng)  chọn Properties.
+
+Chọn mục Startup Project  tích chọn Multiple startup projects.
+
+Thiết lập cột Action cho cả 2 project thành Start:
+
+MiniSupermarket.API  Start
+
+MiniSupermarket.WinForms  Start
+
+Nhấn Apply  OK, sau đó nhấn F5 để khởi chạy đồng thời Web API (Swagger UI) và giao diện WinForms.
+
+Lưu ý: Đảm bảo số cổng (Port) trong BaseAddress (ví dụ: https://localhost:7123/api/) tại FormCategoryManagement.cs và FormCustomerManagement.cs trùng khớp với cổng HTTPS đang chạy của MiniSupermarket.API.
+
+👨‍💻 5. Tác giả
+
+Họ tên sinh viên: Nguyễn Thị Thanh Diệu
+
+Mã sinh viên: 2124110301
+
+Lớp học phần: CCQ2411E
+
+
+
