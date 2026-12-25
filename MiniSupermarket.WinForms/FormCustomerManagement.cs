@@ -3,156 +3,132 @@ using System.Net.Http.Json;
 
 namespace MiniSupermarket.WinForms
 {
+    public class CustomerDto
+    {
+        public int CustomerId { get; set; }
+        public string CustomerName { get; set; } = "";
+        public string PhoneNumber { get; set; } = "";
+        public string? Address { get; set; }
+        public int RewardPoints { get; set; }
+        public string MembershipRank { get; set; } = "Chuẩn";
+    }
+
     public partial class FormCustomerManagement : Form
     {
+        // Đổi port cho đúng với API của bạn (xem trên thanh địa chỉ Swagger)
+        private const string Url = "https://localhost:7220/api/customers";
+        private readonly HttpClient http = new();
+
         public FormCustomerManagement()
         {
             InitializeComponent();
+            cboMembershipRank.SelectedIndex = 0;
         }
 
-        // HttpClient có gắn Bearer Token
-        private HttpClient GetAuthenticatedClient()
+        private async void FormCustomerManagement_Load(object? sender, EventArgs e)
         {
-            var client = new HttpClient { BaseAddress = new Uri("https://localhost:7220/api/") };
-            if (!string.IsNullOrEmpty(SessionManager.JwtToken))
+            // Sửa "SessionManager.Token" cho đúng tên trong project của bạn
+            http.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+            await Run(LoadData);
+        }
+
+        private void dgvCustomers_CellClick(object? sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0 || dgvCustomers.Rows[e.RowIndex].DataBoundItem is not CustomerDto c) return;
+            txtCustomerId.Text = c.CustomerId.ToString();
+            txtCustomerName.Text = c.CustomerName;
+            txtPhoneNumber.Text = c.PhoneNumber;
+            txtAddress.Text = c.Address;
+            txtRewardPoints.Text = c.RewardPoints.ToString();
+            cboMembershipRank.SelectedItem = c.MembershipRank;
+        }
+
+        private async void btnLoad_Click(object? sender, EventArgs e)
+        {
+            ClearInputs();
+            await Run(LoadData);
+        }
+
+        private async void btnAdd_Click(object? sender, EventArgs e) => await Run(AddCustomer);
+        private async void btnUpdate_Click(object? sender, EventArgs e) => await Run(UpdateCustomer);
+        private async void btnDelete_Click(object? sender, EventArgs e) => await Run(DeleteCustomer);
+        private async void btnSearch_Click(object? sender, EventArgs e) => await Run(Search);
+
+        private static async Task Run(Func<Task> action)
+        {
+            try { await action(); }
+            catch (Exception ex) { MessageBox.Show("Lỗi: " + ex.Message); }
+        }
+
+        private async Task LoadData()
+            => dgvCustomers.DataSource = await http.GetFromJsonAsync<List<CustomerDto>>(Url);
+
+        private CustomerDto? ReadInputs()
+        {
+            if (string.IsNullOrWhiteSpace(txtCustomerName.Text) || string.IsNullOrWhiteSpace(txtPhoneNumber.Text))
             {
-                client.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+                MessageBox.Show("Nhập đủ tên và số điện thoại!");
+                return null;
             }
-            return client;
-        }
-
-        private async void FormCustomerManagement_Load(object sender, EventArgs e)
-        {
-            // Chỉ Admin được xóa khách hàng
-            if (SessionManager.CurrentRole != "Admin")
+            if (!int.TryParse(txtRewardPoints.Text, out int points) || points < 0)
             {
-                btnDelete.Enabled = false;
-                btnDelete.Text = "Chỉ Admin";
+                MessageBox.Show("Điểm tích lũy phải là số nguyên không âm!");
+                return null;
             }
-            Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
-            await LoadDataAsync();
-        }
-
-        private async Task LoadDataAsync(string endpoint = "customers")
-        {
-            try
-            {
-                using var client = GetAuthenticatedClient();
-                dgvCustomers.DataSource = await client.GetFromJsonAsync<List<CustomerDto>>(endpoint);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Lỗi quyền truy cập hoặc mất kết nối: " + ex.Message, "Lỗi",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private async void btnLoad_Click(object sender, EventArgs e) => await LoadDataAsync();
-
-        private async void btnSearch_Click(object sender, EventArgs e)
-        {
-            string keyword = txtKeyword.Text.Trim();
-            await LoadDataAsync(keyword == ""
-                ? "customers"
-                : $"customers/search?keyword={Uri.EscapeDataString(keyword)}");
-        }
-
-        private void dgvCustomers_CellClick(object sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex < 0) return;
-            var row = dgvCustomers.Rows[e.RowIndex];
-            txtCustomerId.Text = row.Cells["CustomerId"].Value?.ToString() ?? "";
-            txtCustomerName.Text = row.Cells["CustomerName"].Value?.ToString() ?? "";
-            txtPhoneNumber.Text = row.Cells["PhoneNumber"].Value?.ToString() ?? "";
-            txtAddress.Text = row.Cells["Address"].Value?.ToString() ?? "";
-            txtRewardPoints.Text = row.Cells["RewardPoints"].Value?.ToString() ?? "";
-            cboMembershipRank.Text = row.Cells["MembershipRank"].Value?.ToString() ?? "";
-        }
-
-        private async void btnAdd_Click(object sender, EventArgs e)
-        {
-            using var client = GetAuthenticatedClient();
-            var response = await client.PostAsJsonAsync("customers", new
-            {
-                CustomerId = 0,
-                CustomerName = txtCustomerName.Text.Trim(),
-                PhoneNumber = txtPhoneNumber.Text.Trim(),
-                Address = txtAddress.Text.Trim(),
-                RewardPoints = int.TryParse(txtRewardPoints.Text, out int points) ? points : 0,
-                MembershipRank = cboMembershipRank.Text
-            });
-            await ShowResultAsync(response, "Thêm");
-        }
-
-        private async void btnUpdate_Click(object sender, EventArgs e)
-        {
-            if (!int.TryParse(txtCustomerId.Text, out int id))
-            {
-                MessageBox.Show("Vui lòng chọn khách hàng cần sửa!");
-                return;
-            }
-            using var client = GetAuthenticatedClient();
-            var response = await client.PutAsJsonAsync($"customers/{id}", new
+            int.TryParse(txtCustomerId.Text, out int id);
+            return new CustomerDto
             {
                 CustomerId = id,
                 CustomerName = txtCustomerName.Text.Trim(),
                 PhoneNumber = txtPhoneNumber.Text.Trim(),
                 Address = txtAddress.Text.Trim(),
-                RewardPoints = int.TryParse(txtRewardPoints.Text, out int points) ? points : 0,
+                RewardPoints = points,
                 MembershipRank = cboMembershipRank.Text
-            });
-            await ShowResultAsync(response, "Cập nhật");
+            };
         }
 
-        private async void btnDelete_Click(object sender, EventArgs e)
+        private async Task AddCustomer()
         {
-            if (!int.TryParse(txtCustomerId.Text, out int id))
-            {
-                MessageBox.Show("Vui lòng chọn khách hàng cần xóa!");
-                return;
-            }
-            var confirm = MessageBox.Show($"Bạn có chắc muốn xóa khách hàng ID = {id}?", "Xác nhận",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (confirm != DialogResult.Yes) return;
-
-            using var client = GetAuthenticatedClient();
-            var response = await client.DeleteAsync($"customers/{id}");
-            await ShowResultAsync(response, "Xóa");
-        }
-
-        private async Task ShowResultAsync(HttpResponseMessage response, string action)
-        {
-            if (!response.IsSuccessStatusCode)
-            {
-                string detail = await response.Content.ReadAsStringAsync();
-                MessageBox.Show($"{action} thất bại (mã {(int)response.StatusCode}). {detail}", "Lỗi",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-            MessageBox.Show($"{action} thành công!", "Thông báo");
-            await LoadDataAsync();
+            var c = ReadInputs();
+            if (c == null) return;
+            c.CustomerId = 0;
+            (await http.PostAsJsonAsync(Url, c)).EnsureSuccessStatusCode();
             ClearInputs();
+            await LoadData();
+        }
+
+        private async Task UpdateCustomer()
+        {
+            var c = ReadInputs();
+            if (c == null) return;
+            if (c.CustomerId == 0) { MessageBox.Show("Chọn khách hàng cần sửa!"); return; }
+            (await http.PutAsJsonAsync($"{Url}/{c.CustomerId}", c)).EnsureSuccessStatusCode();
+            await LoadData();
+        }
+
+        private async Task DeleteCustomer()
+        {
+            if (!int.TryParse(txtCustomerId.Text, out int id)) { MessageBox.Show("Chọn khách hàng cần xóa!"); return; }
+            if (MessageBox.Show("Xóa khách hàng này?", "Xác nhận", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            (await http.DeleteAsync($"{Url}/{id}")).EnsureSuccessStatusCode();
+            ClearInputs();
+            await LoadData();
+        }
+
+        private async Task Search()
+        {
+            var keyword = txtKeyword.Text.Trim();
+            if (keyword == "") { await LoadData(); return; }
+            dgvCustomers.DataSource = await http.GetFromJsonAsync<List<CustomerDto>>(
+                $"{Url}/search?keyword={Uri.EscapeDataString(keyword)}");
         }
 
         private void ClearInputs()
         {
-            txtCustomerId.Text = "";
-            txtCustomerName.Text = "";
-            txtPhoneNumber.Text = "";
-            txtAddress.Text = "";
+            foreach (var box in new[] { txtCustomerId, txtCustomerName, txtPhoneNumber, txtAddress }) box.Clear();
             txtRewardPoints.Text = "0";
             cboMembershipRank.SelectedIndex = 0;
         }
-    }
-
-    public class CustomerDto
-    {
-        public int CustomerId { get; set; }
-        public string CustomerName { get; set; } = string.Empty;
-        public string PhoneNumber { get; set; } = string.Empty;
-        public string? Address { get; set; }
-        public int RewardPoints { get; set; }
-        public string MembershipRank { get; set; } = "Chuẩn";
     }
 }
