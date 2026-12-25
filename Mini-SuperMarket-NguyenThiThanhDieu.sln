@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36414.22 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MiniSupermarket.API", "MiniSupermarket.API\MiniSupermarket.API.csproj", "{6670FA5A-9581-45CA-B90C-2127646578D3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MiniSupermarket.WinForms", "MiniSupermarket.WinForms\MiniSupermarket.WinForms.csproj", "{39E2ECAE-973A-4B1C-BA60-51485A043CF3}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6670FA5A-9581-45CA-B90C-2127646578D3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6670FA5A-9581-45CA-B90C-2127646578D3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6670FA5A-9581-45CA-B90C-2127646578D3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6670FA5A-9581-45CA-B90C-2127646578D3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{39E2ECAE-973A-4B1C-BA60-51485A043CF3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{39E2ECAE-973A-4B1C-BA60-51485A043CF3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{39E2ECAE-973A-4B1C-BA60-51485A043CF3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{39E2ECAE-973A-4B1C-BA60-51485A043CF3}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {BDF4BEA6-A332-496C-9164-FCBD820DF4EC}
+	EndGlobalSection
+EndGlobal
