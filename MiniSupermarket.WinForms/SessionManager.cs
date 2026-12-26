@@ -11,21 +11,23 @@ namespace MiniSupermarket.WinForms
         public static string JwtToken { get; set; } = string.Empty;
         // Lưu trữ vai trò người dùng (Admin / Cashier) để phân quyền giao diện
         public static string CurrentRole { get; set; } = string.Empty;
+
+        public static string CurrentUsername { get; set; } = string.Empty;
     }
 
     // Lớp dịch vụ hỗ trợ gọi API đăng nhập và gọi dữ liệu có gắn kèm Bearer Token
     public static class ApiClientService
     {
-        private static readonly HttpClient _client = new HttpClient
+        public static readonly HttpClient Client = new()
         {
-            BaseAddress = new Uri("https://localhost:7220/api/") // Nhớ chỉnh số Port khớp với API của bạn
+            BaseAddress = new Uri("https://localhost:7220/api/")
         };
 
         // Hàm gọi API đăng nhập lấy Token
         public static async Task<bool> LoginAsync(string username, string password)
         {
             var loginObj = new { Username = username, Password = password };
-            var response = await _client.PostAsJsonAsync("auth/login", loginObj);
+            var response = await Client.PostAsJsonAsync("auth/login", loginObj);
 
             if (response.IsSuccessStatusCode)
             {
@@ -41,8 +43,8 @@ namespace MiniSupermarket.WinForms
         // Hàm gọi API lấy dữ liệu có gắn kèm Bearer Token bảo mật
         public static async Task<string> GetDataWithTokenAsync(string endpoint)
         {
-            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
-            var response = await _client.GetAsync(endpoint);
+            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+            var response = await Client.GetAsync(endpoint);
 
             if (response.IsSuccessStatusCode)
             {
