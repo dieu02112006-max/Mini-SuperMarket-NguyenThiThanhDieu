@@ -6,7 +6,9 @@ namespace MiniSupermarket.API.Data
     public class SupermarketDbContext : DbContext
     {
         public SupermarketDbContext(DbContextOptions<SupermarketDbContext> options) : base(options) { }
-
+        public DbSet<User> Users { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderDetail> OrderDetails { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Product> Products { get; set; }
 
@@ -35,7 +37,8 @@ namespace MiniSupermarket.API.Data
                 new Customer { CustomerId = 2, CustomerName = "Trần Thị B", PhoneNumber = "0918877665", MembershipRank = "Bạc", RewardPoints = 50 },
                 new Customer { CustomerId = 3, CustomerName = "Lê Văn C", PhoneNumber = "0983344556", MembershipRank = "Chuẩn", RewardPoints = 10 }
             );
-            
+            modelBuilder.SeedSales();
+            modelBuilder.SeedExtra();
         }
     }
 }
